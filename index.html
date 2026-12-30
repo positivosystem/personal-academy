@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WOLF FIT — Cliente</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
+:root { --bg: #050505; --surface: #111111; --surface-2: #181818; --border: #242424; --border-2: #2e2e2e; --red: #e11d2e; --red-bright: #ff2d3f; --red-dark: #6b0000; --text: #f5f5f5; --muted: #8a8a8a; --green: #22c55e; --green-bright: #4ade80; --yellow: #facc15; --yellow-bright: #fde047; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; overflow-x: hidden; }
+body { display: flex; justify-content: center; position: relative; }
+body::before { content: ''; position: fixed; top: -250px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(225,29,46,.18) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+#app { width: 100%; max-width: 600px; padding: 16px; position: relative; z-index: 1; }
+#top-loader { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #ff2d3f, #ff6b6b, #e11d2e); box-shadow: 0 0 14px rgba(255,45,63,.8); z-index: 9999; opacity: 0; transition: opacity .2s; }
+#top-loader.active { opacity: 1; animation: loaderMove 1.2s ease-in-out infinite; }
+@keyframes loaderMove { 0% { width: 0%; left: 0%; } 50% { width: 70%; left: 15%; } 100% { width: 0%; left: 100%; } }
+.btn { position: relative; overflow: hidden; background: linear-gradient(135deg, #ff2d3f 0%, #c1121f 100%); color: #fff; border: none; padding: 14px 20px; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; width: 100%; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px rgba(225,29,46,.35), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, opacity .2s, filter .2s; user-select: none; }
+.btn:active { transform: scale(.96); filter: brightness(.9); }
+.btn:disabled, .btn.loading { opacity: .65; cursor: not-allowed; pointer-events: none; }
+.btn-secondary { background: #1a1a1a; color: #e5e5e5; border: 1px solid var(--border-2); box-shadow: none; }
+.btn-small { padding: 8px 14px; font-size: 12px; min-height: 34px; width: auto; letter-spacing: 1px; }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); transform: scale(0); animation: rippleAnim .55s ease-out; pointer-events: none; }
+@keyframes rippleAnim { to { transform: scale(14); opacity: 0; } }
+.spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.screen-anim { animation: screenIn .3s cubic-bezier(.22,1,.36,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.login-hero { text-align: center; margin-bottom: 34px; padding-top: 36px; }
+.hero-logo { display: inline-block; margin-bottom: 8px; animation: logoPulse 3s ease-in-out infinite; }
+@keyframes logoPulse { 0%,100% { filter: drop-shadow(0 0 12px rgba(225,29,46,.35)); } 50% { filter: drop-shadow(0 0 24px rgba(255,45,63,.7)); } }
+.hero-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 46px; letter-spacing: 5px; line-height: 1; color: var(--text); }
+.hero-title span { color: var(--red-bright); }
+.claws { display: flex; gap: 7px; justify-content: center; margin: 14px 0 12px; }
+.claws span { width: 3px; height: 20px; background: var(--red-bright); transform: skewX(-18deg); border-radius: 2px; box-shadow: 0 0 8px rgba(255,45,63,.5); }
+.hero-sub { font-size: 11px; letter-spacing: 3px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.app-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mini-logo { flex-shrink: 0; }
+.app-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { font-size: 10px; letter-spacing: 2px; color: var(--red-bright); font-weight: 700; margin-top: 3px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; transition: transform .12s ease, background .2s, border-color .2s; }
+.card-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.2px; margin-bottom: 6px; line-height: 1.1; }
+.treino-card { position: relative; padding-left: 20px; cursor: pointer; }
+.treino-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; background: linear-gradient(180deg, var(--red-bright), var(--red-dark)); border-radius: 3px; }
+.treino-card:active { background: var(--surface-2); transform: scale(.98); }
+.treino-card.completo { border-color: var(--green); box-shadow: 0 0 20px rgba(34,197,94,.25); }
+.treino-card.completo::before { background: linear-gradient(180deg, var(--green-bright), #166534); }
+.treino-card.incompleto { border-color: var(--yellow); opacity: .55; box-shadow: 0 0 18px rgba(250,204,21,.25); }
+.treino-card.incompleto::before { background: linear-gradient(180deg, var(--yellow-bright), #854d0e); }
+.treino-card.incompleto .card-title { color: var(--yellow-bright); }
+.badge { display: inline-block; background: var(--red); color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.badge-done { display: inline-flex; align-items: center; gap: 4px; background: var(--green); color: #052e16; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 12px rgba(34,197,94,.5); }
+.badge-partial { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,180,0,.15); color: #ffb400; border: 1px solid #ffb400; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.badge-fechado { display: inline-flex; align-items: center; gap: 4px; background: rgba(250,204,21,.15); color: var(--yellow-bright); border: 1px solid var(--yellow); padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 12px rgba(250,204,21,.35); }
+.muted { color: var(--muted); font-size: 13px; }
+.error { background: rgba(225,29,46,.12); color: #ff6b6b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; border-left: 3px solid var(--red); animation: shakeErr .4s ease; }
+@keyframes shakeErr { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.label { display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.input, .select { width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-2); background: #0f0f0f; color: var(--text); font-size: 15px; margin-bottom: 14px; outline: none; font-family: 'Inter', sans-serif; transition: border-color .2s, box-shadow .2s, background .2s; }
+.select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23ff2d3f' stroke-width='2' fill='none'/></svg>"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.input:focus, .select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(225,29,46,.2); background-color: #131313; }
+.input::placeholder { color: #4a4a4a; }
+.progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.progress-header .label-prog { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.progress-header .count { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--red-bright); line-height: 1; }
+.progress-bar { height: 8px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #ff2d3f, #ff6b6b); border-radius: 4px; transition: width .4s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 0 8px rgba(255,45,63,.5); }
+.progress-fill.complete { background: linear-gradient(90deg, #22c55e, #4ade80, #22c55e); background-size: 200% 100%; animation: shimmerBar 1.5s infinite; }
+@keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.concluido-banner { background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(34,197,94,.05)); border: 1px solid var(--green-bright); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; animation: fadeUp .3s ease; box-shadow: 0 0 20px rgba(34,197,94,.3); }
+.concluido-banner-icon { font-size: 30px; filter: drop-shadow(0 0 8px rgba(34,197,94,.8)); }
+.concluido-banner-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 20px; letter-spacing: 1.5px; color: #fff; line-height: 1.1; }
+.concluido-banner-sub { font-size: 12px; color: var(--green-bright); margin-top: 3px; font-weight: 600; }
+.fechado-banner { background: linear-gradient(135deg, rgba(250,204,21,.18), rgba(250,204,21,.04)); border: 1px solid var(--yellow); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; animation: fadeUp .3s ease; box-shadow: 0 0 20px rgba(250,204,21,.2); }
+.fechado-banner-icon { font-size: 26px; filter: drop-shadow(0 0 8px rgba(250,204,21,.7)); }
+.fechado-banner-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 18px; letter-spacing: 1.5px; color: #fff; line-height: 1.1; }
+.fechado-banner-sub { font-size: 12px; color: var(--yellow-bright); margin-top: 3px; font-weight: 600; }
+.exercise-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: center; animation: fadeUp .25s ease both; transition: border-color .2s, background .2s, transform .12s, box-shadow .2s; user-select: none; }
+.exercise-item:not(.locked) { cursor: pointer; }
+.exercise-item:not(.locked):active { transform: scale(.98); }
+.exercise-item.locked { opacity: .5; cursor: not-allowed; }
+.exercise-item.checked { border-color: var(--green-bright); background: linear-gradient(90deg, rgba(34,197,94,.15), rgba(34,197,94,.03)); box-shadow: 0 0 14px rgba(34,197,94,.2); }
+.exercise-item.pending { opacity: .55; }
+.exercise-num { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 26px; color: #555; line-height: 1; min-width: 32px; transition: color .2s, text-shadow .2s; }
+.exercise-item.checked .exercise-num { color: var(--green-bright); text-shadow: 0 0 12px rgba(34,197,94,.4); }
+.exercise-info { flex: 1; min-width: 0; }
+.exercise-name { font-weight: 700; margin-bottom: 3px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.exercise-name .ex-info-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,45,63,.15); color: var(--red-bright); font-size: 11px; font-weight: 800; flex-shrink: 0; cursor: pointer; transition: all .15s; border: 1px solid rgba(255,45,63,.4); }
+.exercise-name .ex-info-btn:hover { background: var(--red-bright); color: #fff; }
+.exercise-item.checked .exercise-name { color: #fff; }
+.exercise-detail { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; letter-spacing: .3px; }
+.done-time { color: var(--green-bright); margin-top: 4px; font-weight: 600; }
+.exercise-check-box { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-2); background: transparent; display: flex; align-items: center; justify-content: center; font-size: 18px; color: transparent; flex-shrink: 0; transition: all .2s cubic-bezier(.34,1.56,.64,1); }
+.exercise-item.checked .exercise-check-box { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 0 14px rgba(34,197,94,.7); transform: scale(1.1); }
+.exercise-item.locked .exercise-check-box { border-color: #333; }
+.exercise-item.pending .exercise-check-box { border-color: var(--red-bright); color: var(--red-bright); }
+.historico-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--surface); border-left: 3px solid var(--red-bright); border-radius: 8px; margin-bottom: 6px; font-size: 13px; animation: fadeUp .25s ease both; }
+.historico-item .date { font-weight: 600; color: #d0d0d0; }
+.section-title { display: flex; align-items: center; gap: 10px; margin: 20px 0 12px; }
+.section-title .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #2e2e2e); }
+.section-title .line.right { background: linear-gradient(90deg, #2e2e2e, transparent); }
+.section-title .text { font-size: 11px; letter-spacing: 2px; color: #ff2d3f; font-weight: 700; }
+.empty-state { text-align: center; padding: 46px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.empty-state p { color: var(--muted); font-size: 14px; margin-top: 14px; }
+.empty-state p.muted { font-size: 12px; opacity: .7; }
+.center { text-align: center; }
+.mt { margin-top: 16px; }
+.mb { margin-bottom: 16px; }
+.flex { display: flex; gap: 8px; }
+.flex > * { flex: 1; }
+#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10000; width: calc(100% - 32px); max-width: 420px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #141414; color: var(--text); padding: 14px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.7); border: 1px solid var(--border-2); border-left: 3px solid var(--red-bright); pointer-events: auto; animation: toastIn .3s cubic-bezier(.22,1,.36,1); display: flex; align-items: center; gap: 10px; }
+.toast.error { border-left-color: #ff4444; }
+.toast.info { border-left-color: #6b6b6b; }
+.toast.out { animation: toastOut .25s ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(.95); } }
+.loading-card { height: 90px; border-radius: 14px; margin-bottom: 12px; background: linear-gradient(90deg, #111 25%, #1a1a1a 50%, #111 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ===== MODAL EXERCÍCIO ===== */
+#ex-modal { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 10001; padding: 20px; backdrop-filter: blur(4px); }
+#ex-modal.show { display: flex; }
+.ex-modal-box { background: var(--surface); border: 1px solid var(--border-2); border-radius: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.8); animation: modalPop .28s cubic-bezier(.34,1.56,.64,1); position: relative; }
+@keyframes modalPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+.ex-modal-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red-bright), var(--red-dark)); }
+.ex-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 10px; gap: 10px; }
+.ex-modal-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.2px; line-height: 1.1; }
+.ex-modal-close { background: #1a1a1a; border: 1px solid var(--border-2); color: #e5e5e5; width: 34px; height: 34px; border-radius: 8px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.ex-modal-gif-wrap { padding: 0 18px; }
+.ex-modal-gif { width: 100%; border-radius: 12px; background: #000; display: block; min-height: 160px; }
+.ex-modal-guide { padding: 14px 18px 18px; font-size: 14px; color: #d0d0d0; line-height: 1.6; }
+.ex-modal-guide strong { color: var(--red-bright); }
+.ex-modal-no-gif { padding: 30px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ===== HEADER FIXO ===== */
+.app-header {
+  position: fixed !important;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  padding: 16px !important;
+  margin: 0 !important;
+  background: rgba(5,5,5,.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  z-index: 900;
+}
+</style>
+</head>
+<body>
+<div id="top-loader"></div>
+<div id="toast-container"></div>
+<div id="ex-modal">
+  <div class="ex-modal-box">
+    <div class="ex-modal-header">
+      <div class="ex-modal-title" id="ex-modal-title"></div>
+      <button class="ex-modal-close" id="ex-modal-close">✕</button>
+    </div>
+    <div class="ex-modal-gif-wrap" id="ex-modal-gif-wrap"></div>
+    <div class="ex-modal-guide" id="ex-modal-guide"></div>
+  </div>
+</div>
+<div id="app"></div>
+
+<script src="guia.js"></script>
+<script src="config.js"></script>
+
+<script>
+const state = {
+  token: null, user: null, treinos: [], selectedTreino: null,
+  screen: 'login', error: null, relatorio: null, relatorioMesSel: null,
+  gifMap: null, guideMap: null, auxLoaded: false
+};
+let pendingCalls = 0;
+let __svgUid = 0;
+let pendingToggles = new Set();
+
+function wolfLogo(size = 110) {
+  const u = ++__svgUid;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+    <defs>
+      <linearGradient id="wg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff2d3f"/><stop offset="60%" stop-color="#e11d2e"/><stop offset="100%" stop-color="#6b0000"/></linearGradient>
+      <filter id="wglow${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path filter="url(#wglow${u})" d="M30 20 L55 55 L75 45 L100 60 L125 45 L145 55 L170 20 L165 70 L150 110 L120 145 L100 170 L80 145 L50 110 L35 70 Z" fill="url(#wg${u})"/>
+    <polygon points="72,88 90,84 87,100" fill="#050505"/>
+    <polygon points="128,88 110,84 113,100" fill="#050505"/>
+  </svg>`;
+}
+
+function updateTopLoader() { const el = document.getElementById('top-loader'); if (pendingCalls > 0) el.classList.add('active'); else el.classList.remove('active'); }
+function api(fn, ...args) {
+  pendingCalls++; updateTopLoader();
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(res => { pendingCalls = Math.max(0, pendingCalls - 1); updateTopLoader(); resolve(res); })
+      .withFailureHandler(err => { pendingCalls = Math.max(0, pendingCalls - 1); updateTopLoader(); reject(err); })[fn](...args);
+  });
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('.btn');
+  if (!btn || btn.disabled || btn.classList.contains('loading')) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+function setBtnLoading(btn, text) { if (!btn) return; btn.dataset.originalHtml = btn.innerHTML; btn.disabled = true; btn.classList.add('loading'); btn.innerHTML = `<span class="spinner"></span><span>${text || 'Aguarde...'}</span>`; }
+function resetBtnLoading(btn) { if (!btn) return; btn.disabled = false; btn.classList.remove('loading'); if (btn.dataset.originalHtml) { btn.innerHTML = btn.dataset.originalHtml; delete btn.dataset.originalHtml; } }
+function showToast(msg, type = 'success', duration = 2200) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type === 'error' ? '⚠️' : type === 'info' ? 'ℹ️' : '✓';
+  t.innerHTML = `<span>${icon}</span><span>${esc(msg)}</span>`;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, duration);
+}
+function esc(s) { if (s == null) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function normalizeName(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function formatNowShort() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatDateBR(iso) {
+  const parts = String(iso || '').split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return iso || '';
+}
+
+function render(skipAnim) {
+  const app = document.getElementById('app');
+  if (!skipAnim) { app.classList.remove('screen-anim'); void app.offsetWidth; }
+  app.style.paddingTop = (state.screen === 'login') ? '16px' : '92px';
+  if (state.screen === 'login') renderLogin(app);
+  else if (state.screen === 'treinos') renderTreinos(app);
+  else if (state.screen === 'treino-detail') renderDetail(app);
+  else if (state.screen === 'relatorio') renderRelatorio(app);
+  if (!skipAnim) app.classList.add('screen-anim');
+}
+
+/* ===== LOGIN ===== */
+function renderLogin(app) {
+  app.innerHTML = `
+    <div class="login-hero">
+      <div class="hero-logo">${wolfLogo(120)}</div>
+      <h1 class="hero-title">WOLF <span>FIT</span></h1>
+      <div class="claws"><span></span><span></span><span></span></div>
+      <p class="hero-sub">Área do Cliente</p>
+    </div>
+    ${state.error ? `<div class="error">${esc(state.error)}</div>` : ''}
+    <label class="label">Usuário</label>
+    <input class="input" id="usuario" placeholder="seu usuário" autocapitalize="none" autocomplete="username">
+    <label class="label">Senha</label>
+    <input class="input" id="senha" type="password" placeholder="sua senha" autocomplete="current-password">
+    <button class="btn mt" id="btn-login">Entrar</button>
+    <p class="muted center" style="margin-top:24px; font-size:11px; letter-spacing:2px;">SYS.V13.0</p>
+  `;
+  document.getElementById('btn-login').onclick = doLogin;
+  document.getElementById('senha').addEventListener('keypress', e => { if (e.key === 'Enter') doLogin(); });
+}
+
+async function doLogin() {
+  const usuario = document.getElementById('usuario').value.trim();
+  const senha = document.getElementById('senha').value;
+  if (!usuario || !senha) { state.error = 'Preencha usuário e senha'; render(); showToast('Preencha usuário e senha', 'error'); return; }
+  state.error = null;
+  const btn = document.getElementById('btn-login');
+  setBtnLoading(btn, 'Entrando...');
+  try {
+    const res = await api('login', usuario, senha, 'cliente');
+    if (!res || !res.success) { resetBtnLoading(btn); state.error = (res && res.message) || 'Erro no servidor'; render(); showToast((res && res.message) || 'Erro no login', 'error'); return; }
+    state.token = res.token; state.user = res.user;
+    localStorage.setItem('client_token', res.token);
+    await loadTreinos(true);
+  } catch (e) { resetBtnLoading(btn); state.error = 'Erro: ' + e.message; render(); showToast('Erro de conexão', 'error'); }
+}
+
+/* ===== AUX (lazy: só quando abre modal) ===== */
+async function ensureAuxData() {
+  if (state.auxLoaded) return;
+  try {
+    const [gifRes, guideRes] = await Promise.all([
+      api('getGifMapPublic').catch(() => null),
+      api('getExerciseGuide').catch(() => null)
+    ]);
+    state.gifMap = (gifRes && gifRes.success !== false) ? gifRes : (gifRes || {});
+    state.guideMap = (guideRes && guideRes.success) ? (guideRes.guide || {}) : {};
+    state.auxLoaded = true;
+  } catch (e) { state.gifMap = {}; state.guideMap = {}; state.auxLoaded = true; }
+}
+
+async function loadTreinos(isAfterLogin) {
+  try {
+    const res = await api('listarTreinos', state.token, '');
+    if (!res || !res.success) {
+      if (res && res.message === 'Não autorizado') { logout(); return; }
+      state.error = (res && res.message) || 'Erro no servidor';
+      render(); return;
+    }
+    state.treinos = res.treinos;
+    state.screen = 'treinos';
+    render();
+    if (isAfterLogin) showToast('Bem-vindo, ' + state.user.nome, 'success');
+  } catch (e) { state.error = e.message; render(); showToast('Erro ao carregar treinos', 'error'); }
+}
+
+/* ===== LISTA DE TREINOS ===== */
+function renderTreinos(app) {
+  const treinosOrdenados = state.treinos.slice().sort((a, b) =>
+    String(b.criado_em || '').localeCompare(String(a.criado_em || ''))
+  );
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <div class="mini-logo">${wolfLogo(34)}</div>
+        <div>
+          <div class="app-title">Olá, ${esc(state.user.nome)}</div>
+          <div class="app-sub">SEUS TREINOS</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+    </div>
+    ${treinosOrdenados.length === 0 ? `
+      <div class="empty-state">
+        <div style="display:inline-block;">${wolfLogo(70)}</div>
+        <p>Nenhum treino cadastrado</p>
+        <p class="muted">Fale com seu personal</p>
+      </div>` :
+      treinosOrdenados.map((t, i) => {
+        const feitos = t.feitos_hoje ? t.feitos_hoje.length : 0;
+        const total = t.exercicios.length;
+        const pct = total > 0 ? (feitos / total) * 100 : 0;
+        const completoHoje = t.completo_hoje;
+        const parcial = feitos > 0 && !completoHoje;
+        const totalConcl = t.conclusoes ? t.conclusoes.length : 0;
+        const incompleto = t.incompleto;
+        const concluido = t.concluido;
+        const cardClass = incompleto ? 'incompleto' : (completoHoje || concluido) ? 'completo' : '';
+        const dataAg = t.data_agendada ? formatDateBR(t.data_agendada) : '';
+        return `
+        <div class="card treino-card ${cardClass}" data-treino="${esc(t.id)}" style="animation: fadeUp .3s ease both; animation-delay: ${i * 50}ms;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+            <div class="card-title">${esc(t.nome)}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${incompleto ? `<span class="badge-fechado">⚠ Fechado</span>` : (completoHoje || concluido) ? `<span class="badge-done">✓ Completo</span>` : parcial ? `<span class="badge-partial">${feitos}/${total}</span>` : ''}
+              ${t.dia_semana ? `<span class="badge">${esc(t.dia_semana)}</span>` : ''}
+            </div>
+          </div>
+          ${dataAg ? `<p class="muted" style="margin-bottom:6px; font-size:12px;">📅 ${esc(dataAg)}</p>` : ''}
+          ${t.descricao ? `<p class="muted" style="margin-bottom:8px;">${esc(t.descricao)}</p>` : ''}
+          ${total > 0 ? `<div class="progress-bar" style="height:6px; margin-bottom:8px;"><div class="progress-fill ${(completoHoje || concluido) ? 'complete' : ''}" style="width: ${pct}%;"></div></div>` : ''}
+          <p class="muted">${feitos}/${total} hoje${totalConcl > 0 ? ` • ${totalConcl}x concluído` : ''} • toque para ver</p>
+        </div>`;
+      }).join('')}
+  `;
+  document.getElementById('btn-logout').onclick = logout;
+  app.querySelectorAll('[data-treino]').forEach(el => {
+    el.onclick = () => {
+      state.selectedTreino = state.treinos.find(t => t.id === el.dataset.treino);
+      state.screen = 'treino-detail';
+      render();
+    };
+  });
+}
+
+/* ===== DETALHE DO TREINO ===== */
+function renderDetail(app) {
+  const t = state.selectedTreino;
+  const feitosMap = {};
+  (t.feitos_hoje || []).forEach(f => { feitosMap[String(f.exercicio_id)] = f; });
+  const feitos = (t.feitos_hoje || []).length;
+  const total = t.exercicios.length;
+  const pct = total > 0 ? (feitos / total) * 100 : 0;
+  const completoHoje = t.completo_hoje;
+  const conclusoes = t.conclusoes || [];
+  const bloqueado = !!t.fechado;
+  const dataAg = t.data_agendada ? formatDateBR(t.data_agendada) : '';
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Voltar</button>
+      </div>
+      <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+    </div>
+    <div class="card mb" style="position:relative; padding-left:20px;">
+      <div style="position:absolute; left:0; top:14px; bottom:14px; width:3px; background:linear-gradient(180deg, ${bloqueado ? '#facc15, #854d0e' : '#ff2d3f, #6b0000'}); border-radius:3px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+        <div class="card-title">${esc(t.nome)}</div>
+        ${t.dia_semana ? `<span class="badge">${esc(t.dia_semana)}</span>` : ''}
+      </div>
+      ${dataAg ? `<p class="muted" style="margin-bottom:4px; font-size:12px;">📅 ${esc(dataAg)}</p>` : ''}
+      ${t.descricao ? `<p class="muted">${esc(t.descricao)}</p>` : ''}
+    </div>
+
+    <button class="btn btn-secondary mb" id="btn-relatorio">📊 Relatório Mensal</button>
+
+    <div id="banner-slot"></div>
+
+    ${total > 0 ? `
+      <div class="progress-card">
+        <div class="progress-header">
+          <span class="label-prog">Progresso de hoje</span>
+          <span class="count" id="progress-count">${feitos}/${total}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${completoHoje ? 'complete' : ''}" id="progress-fill" style="width: ${pct}%;"></div>
+        </div>
+      </div>
+    ` : ''}
+
+    ${conclusoes.length > 0 ? `
+      <div class="section-title">
+        <div class="line"></div>
+        <div class="text">HISTÓRICO (${conclusoes.length})</div>
+        <div class="line right"></div>
+      </div>
+      ${conclusoes.slice(0, 5).map((c, i) => `<div class="historico-item" style="animation-delay: ${i * 40}ms;"><span class="date">✓ ${esc(c.data_texto)}</span></div>`).join('')}
+    ` : ''}
+
+    <div class="section-title">
+      <div class="line"></div>
+      <div class="text">EXERCÍCIOS</div>
+      <div class="line right"></div>
+    </div>
+    ${total === 0
+      ? `<div class="empty-state"><p>Nenhum exercício cadastrado</p></div>`
+      : t.exercicios.map((ex, i) => {
+        const feito = feitosMap[String(ex.id)];
+        const ordemNum = (ex.ordem !== '' && ex.ordem != null && !isNaN(Number(ex.ordem))) ? Number(ex.ordem) : (i + 1);
+        const lockedClass = bloqueado ? 'locked' : '';
+        return `
+        <div class="exercise-item ${feito ? 'checked' : ''} ${lockedClass}" data-toggle-ex="${esc(ex.id)}" style="animation-delay: ${i * 40}ms;">
+          <div class="exercise-num">${String(ordemNum).padStart(2,'0')}</div>
+          <div class="exercise-info">
+            <div class="exercise-name">
+              <span>${esc(ex.nome)}</span>
+              <span class="ex-info-btn" data-info-ex="${esc(ex.nome)}" title="Ver como faz">?</span>
+            </div>
+            <div class="exercise-detail">
+              ${ex.series ? `${esc(ex.series)}x ` : ''}${esc(ex.repeticoes) || ''}
+              ${ex.descanso ? ` • pausa ${esc(ex.descanso)}s` : ''}
+            </div>
+            ${feito ? `<div class="exercise-detail done-time">✓ Feito às ${esc((feito.data_texto || '').split(' ')[1] || '')}</div>` : ''}
+          </div>
+          <div class="exercise-check-box">${feito ? '✓' : ''}</div>
+        </div>`;
+      }).join('')}
+  `;
+
+  document.getElementById('btn-back').onclick = () => { state.screen = 'treinos'; render(); };
+  document.getElementById('btn-logout').onclick = logout;
+  document.getElementById('btn-relatorio').onclick = openRelatorio;
+  updateBannerDOM();
+
+  app.querySelectorAll('[data-toggle-ex]').forEach(el => {
+    el.onclick = (ev) => {
+      if (ev.target.closest('[data-info-ex]')) return;
+      if (bloqueado) { showToast('Treino fechado: não é possível marcar', 'info'); return; }
+      toggleExercicio(el.dataset.toggleEx);
+    };
+  });
+  app.querySelectorAll('[data-info-ex]').forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      openExerciseModal(btn.dataset.infoEx);
+    };
+  });
+}
+
+/* ===== MODAL DE EXERCÍCIO ===== */
+async function openExerciseModal(nome) {
+  await ensureAuxData();
+  const key = normalizeName(nome);
+  const gifId = state.gifMap ? state.gifMap[key] : null;
+  const obs = findExerciseObs(nome);
+  const guide = (obs && obs.trim()) ? obs.trim() : (state.guideMap && state.guideMap[nome]) || '';
+
+  document.getElementById('ex-modal-title').textContent = nome;
+  const gifWrap = document.getElementById('ex-modal-gif-wrap');
+  if (gifId) {
+    const url = 'https://drive.google.com/thumbnail?id=' + gifId + '&sz=w1000';
+    gifWrap.innerHTML = `<img class="ex-modal-gif" src="${url}" alt="${esc(nome)}" onerror="this.parentNode.innerHTML='<div class=&quot;ex-modal-no-gif&quot;>Não foi possível carregar o GIF</div>'">`;
+  } else {
+    gifWrap.innerHTML = `<div class="ex-modal-no-gif">Sem demonstração em GIF para este exercício</div>`;
+  }
+  const guideEl = document.getElementById('ex-modal-guide');
+  guideEl.innerHTML = guide
+    ? `<strong>Como faz:</strong> ${esc(guide)}`
+    : `<span class="muted">Sem descrição cadastrada.</span>`;
+  document.getElementById('ex-modal').classList.add('show');
+}
+
+function findExerciseObs(nome) {
+  const t = state.selectedTreino;
+  if (!t || !t.exercicios) return '';
+  const ex = t.exercicios.find(e => String(e.nome) === String(nome));
+  return ex ? (ex.observacao || '') : '';
+}
+
+document.getElementById('ex-modal-close').onclick = () => {
+  document.getElementById('ex-modal').classList.remove('show');
+};
+document.getElementById('ex-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'ex-modal') document.getElementById('ex-modal').classList.remove('show');
+});
+
+/* ===== DOM UPDATES ===== */
+function updateItemDOM(exId, isDone, timeStr) {
+  const el = document.querySelector(`[data-toggle-ex="${exId}"]`);
+  if (!el) return;
+  el.classList.toggle('checked', isDone);
+  el.classList.remove('pending');
+  const cb = el.querySelector('.exercise-check-box');
+  if (cb) cb.textContent = isDone ? '✓' : '';
+  const info = el.querySelector('.exercise-info');
+  if (!info) return;
+  let doneTime = info.querySelector('.done-time');
+  if (isDone) {
+    if (!doneTime) {
+      doneTime = document.createElement('div');
+      doneTime.className = 'exercise-detail done-time';
+      info.appendChild(doneTime);
+    }
+    doneTime.textContent = '✓ Feito às ' + (timeStr || '');
+  } else if (doneTime) {
+    doneTime.remove();
+  }
+}
+
+function updateProgressDOM() {
+  const t = state.selectedTreino;
+  const feitos = (t.feitos_hoje || []).length;
+  const total = t.exercicios.length;
+  const pct = total > 0 ? (feitos / total) * 100 : 0;
+  const countEl = document.getElementById('progress-count');
+  const fillEl = document.getElementById('progress-fill');
+  if (countEl) countEl.textContent = `${feitos}/${total}`;
+  if (fillEl) {
+    fillEl.style.width = pct + '%';
+    fillEl.classList.toggle('complete', !!t.completo_hoje);
+  }
+}
+
+function updateBannerDOM() {
+  const t = state.selectedTreino;
+  const slot = document.getElementById('banner-slot');
+  if (!slot) return;
+  if (t.fechado) {
+    const dataAg = t.data_agendada ? formatDateBR(t.data_agendada) : '';
+    slot.innerHTML = `
+      <div class="fechado-banner">
+        <div class="fechado-banner-icon">⚠️</div>
+        <div>
+          <div class="fechado-banner-title">Treino Fechado</div>
+          <div class="fechado-banner-sub">${dataAg ? 'Era de ' + dataAg + '. ' : ''}N\u00e3o foi conclu\u00eddo e n\u00e3o pode mais ser marcado.</div>
+        </div>
+      </div>`;
+  } else if (t.completo_hoje && t.exercicios.length > 0) {
+    slot.innerHTML = `
+      <div class="concluido-banner">
+        <div class="concluido-banner-icon">🔥</div>
+        <div>
+          <div class="concluido-banner-title">Treino Completo!</div>
+          <div class="concluido-banner-sub">Todos os ${t.exercicios.length} exercícios feitos hoje</div>
+        </div>
+      </div>`;
+  } else {
+    slot.innerHTML = '';
+  }
+}
+
+/* ===== TOGGLE OTIMISTA ===== */
+async function toggleExercicio(exId) {
+  if (pendingToggles.has(exId)) return;
+  const t = state.selectedTreino;
+  if (!t) return;
+  if (t.fechado) { showToast('Treino fechado: não é possível marcar', 'info'); return; }
+  const currentlyDone = (t.feitos_hoje || []).some(f => String(f.exercicio_id) === String(exId));
+  const newState = !currentlyDone;
+  const wasCompleto = !!t.completo_hoje;
+
+  pendingToggles.add(exId);
+  if (newState) {
+    if (!t.feitos_hoje) t.feitos_hoje = [];
+    if (!t.feitos_hoje.some(f => String(f.exercicio_id) === String(exId))) {
+      t.feitos_hoje.push({ exercicio_id: exId, data_texto: formatNowShort() });
+    }
+  } else {
+    t.feitos_hoje = (t.feitos_hoje || []).filter(f => String(f.exercicio_id) !== String(exId));
+  }
+  t.completo_hoje = t.exercicios.length > 0 && t.feitos_hoje.length >= t.exercicios.length;
+
+  const timeStr = newState ? formatNowShort().split(' ')[1] : null;
+  updateItemDOM(exId, newState, timeStr);
+  updateProgressDOM();
+  if (t.completo_hoje !== wasCompleto) updateBannerDOM();
+
+  if (state.treinos) {
+    const idx = state.treinos.findIndex(x => String(x.id) === String(t.id));
+    if (idx >= 0) state.treinos[idx] = t;
+  }
+
+  try {
+    const res = await api('marcarExercicio', state.token, exId, newState);
+    pendingToggles.delete(exId);
+    if (!res || !res.success) {
+      if (newState) t.feitos_hoje = (t.feitos_hoje || []).filter(f => String(f.exercicio_id) !== String(exId));
+      else {
+        if (!t.feitos_hoje) t.feitos_hoje = [];
+        if (!t.feitos_hoje.some(f => String(f.exercicio_id) === String(exId))) {
+          t.feitos_hoje.push({ exercicio_id: exId, data_texto: formatNowShort() });
+        }
+      }
+      t.completo_hoje = t.exercicios.length > 0 && t.feitos_hoje.length >= t.exercicios.length;
+      updateItemDOM(exId, !newState, null);
+      updateProgressDOM();
+      if (t.completo_hoje !== wasCompleto) updateBannerDOM();
+      showToast((res && res.message) || 'Erro ao marcar', 'error');
+      return;
+    }
+    if (res.data_texto && newState) {
+      const f = (t.feitos_hoje || []).find(x => String(x.exercicio_id) === String(exId));
+      if (f) f.data_texto = res.data_texto;
+      updateItemDOM(exId, true, String(res.data_texto).split(' ')[1] || '');
+    }
+    if (res.completo && newState) showToast('🔥 Treino completo!', 'success');
+    else if (newState) showToast('✓ Marcado', 'success', 1200);
+    else showToast('Desmarcado', 'info', 1200);
+  } catch (e) {
+    pendingToggles.delete(exId);
+    if (newState) t.feitos_hoje = (t.feitos_hoje || []).filter(f => String(f.exercicio_id) !== String(exId));
+    else {
+      if (!t.feitos_hoje) t.feitos_hoje = [];
+      if (!t.feitos_hoje.some(f => String(f.exercicio_id) === String(exId))) {
+        t.feitos_hoje.push({ exercicio_id: exId, data_texto: formatNowShort() });
+      }
+    }
+    t.completo_hoje = t.exercicios.length > 0 && t.feitos_hoje.length >= t.exercicios.length;
+    updateItemDOM(exId, !newState, null);
+    updateProgressDOM();
+    if (t.completo_hoje !== wasCompleto) updateBannerDOM();
+    showToast('Erro: ' + e.message, 'error');
+  }
+}
+
+/* ===== RELATÓRIO MENSAL ===== */
+function getMonthOptions() {
+  const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const opts = [];
+  const now = new Date();
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    opts.push({ ano: d.getFullYear(), mes: d.getMonth() + 1, label: MONTHS[d.getMonth()] + ' ' + d.getFullYear() });
+  }
+  return opts;
+}
+
+async function openRelatorio() {
+  const now = new Date();
+  state.relatorioMesSel = { ano: now.getFullYear(), mes: now.getMonth() + 1 };
+  state.relatorio = null;
+  state.screen = 'relatorio';
+  render();
+  try {
+    const sel = state.relatorioMesSel;
+    const res = await api('gerarRelatorioMensal', state.token, state.selectedTreino.id, sel.ano, sel.mes);
+    if (res && res.success) {
+      state.relatorio = res;
+      const area = document.getElementById('report-area');
+      if (area) area.innerHTML = renderReportHTML(res);
+    }
+  } catch (e) { console.error(e); }
+}
+
+function renderRelatorio(app) {
+  const t = state.selectedTreino;
+  const meses = getMonthOptions();
+  const sel = state.relatorioMesSel || meses[0];
+  const r = state.relatorio;
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Voltar</button>
+      </div>
+      <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+    </div>
+    <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px; margin-bottom:6px;">Relatório Mensal</h2>
+    <p class="muted mb">${esc(t.nome)}</p>
+    <div class="flex mb" style="align-items:stretch;">
+      <select class="select" id="sel-mes" style="margin-bottom:0;">
+        ${meses.map(m => `<option value="${m.ano}-${m.mes}" ${m.ano===sel.ano && m.mes===sel.mes ? 'selected' : ''}>${m.label}</option>`).join('')}
+      </select>
+      <button class="btn btn-small" id="btn-gerar" style="width:auto; padding:0 16px;">Gerar</button>
+    </div>
+    <div id="report-area">
+      ${r ? renderReportHTML(r) : `<div class="card center"><p class="muted">Carregando relatório...</p></div>`}
+    </div>
+  `;
+
+  document.getElementById('btn-back').onclick = () => { state.screen = 'treino-detail'; state.relatorio = null; render(); };
+  document.getElementById('btn-logout').onclick = logout;
+  document.getElementById('btn-gerar').onclick = loadRelatorio;
+  document.getElementById('sel-mes').onchange = (e) => {
+    const val = e.target.value.split('-');
+    state.relatorioMesSel = { ano: parseInt(val[0], 10), mes: parseInt(val[1], 10) };
+    loadRelatorio();
+  };
+}
+
+async function loadRelatorio() {
+  const sel = state.relatorioMesSel;
+  const btn = document.getElementById('btn-gerar');
+  setBtnLoading(btn, '');
+  try {
+    const res = await api('gerarRelatorioMensal', state.token, state.selectedTreino.id, sel.ano, sel.mes);
+    resetBtnLoading(btn);
+    if (!res || !res.success) { showToast((res && res.message) || 'Erro', 'error'); return; }
+    state.relatorio = res;
+    const area = document.getElementById('report-area');
+    if (area) area.innerHTML = renderReportHTML(res);
+  } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+}
+
+function renderReportHTML(r) {
+  if (!r) return '';
+  const exsHtml = (!r.por_exercicio || r.por_exercicio.length === 0)
+    ? '<div class="card center"><p class="muted">Nenhum exercício</p></div>'
+    : r.por_exercicio.map(ex => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--surface); border-left:3px solid ${ex.feito_vezes > 0 ? 'var(--red-bright)' : '#333'}; border-radius:8px; margin-bottom:6px; font-size:13px;">
+        <span>${esc(ex.nome)}</span>
+        <span style="color:${ex.feito_vezes > 0 ? '#ff2d3f' : '#8a8a8a'}; font-weight:700;">${ex.feito_vezes}x</span>
+      </div>
+    `).join('');
+
+  const diasHtml = (!r.dias || r.dias.length === 0)
+    ? '<div class="card center"><p class="muted">Nenhum treino neste mês</p></div>'
+    : r.dias.map(d => {
+      const parts = String(d.dia).split('-');
+      const dataBr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d.dia;
+      return `<div class="historico-item">
+        <span class="date">${esc(dataBr)}</span>
+        ${d.completo ? '<span class="badge-done">COMPLETO</span>' : `<span class="badge-partial">${d.exercicios} exerc.</span>`}
+      </div>`;
+    }).join('');
+
+  return `
+    <div class="progress-card" style="margin-bottom:14px;">
+      <div class="progress-header">
+        <span class="label-prog">Resumo do mês</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px;">
+        <div style="text-align:center; padding:10px; background:#0f0f0f; border-radius:8px;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#ff2d3f; line-height:1;">${r.dias_treinados}</div>
+          <div style="font-size:10px; letter-spacing:1px; color:#8a8a8a; margin-top:4px; text-transform:uppercase;">Dias</div>
+        </div>
+        <div style="text-align:center; padding:10px; background:#0f0f0f; border-radius:8px;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#ff2d3f; line-height:1;">${r.total_conclusoes}</div>
+          <div style="font-size:10px; letter-spacing:1px; color:#8a8a8a; margin-top:4px; text-transform:uppercase;">Completos</div>
+        </div>
+        <div style="text-align:center; padding:10px; background:#0f0f0f; border-radius:8px;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#ff2d3f; line-height:1;">${r.total_exercicios_feitos}</div>
+          <div style="font-size:10px; letter-spacing:1px; color:#8a8a8a; margin-top:4px; text-transform:uppercase;">Exercícios</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title"><div class="line"></div><div class="text">DIAS TREINADOS</div><div class="line right"></div></div>
+    ${diasHtml}
+    <div class="section-title"><div class="line"></div><div class="text">POR EXERCÍCIO</div><div class="line right"></div></div>
+    ${exsHtml}
+  `;
+}
+
+function logout() {
+  state.token = null; state.user = null; state.treinos = [];
+  state.selectedTreino = null; state.screen = 'login';
+  state.relatorio = null; state.relatorioMesSel = null;
+  state.gifMap = null; state.guideMap = null; state.auxLoaded = false;
+  localStorage.removeItem('client_token');
+  render();
+  showToast('Sessão encerrada', 'info');
+}
+
+(async function init() {
+  const saved = localStorage.getItem('client_token');
+  if (saved) {
+    const app = document.getElementById('app');
+    app.innerHTML = `<div style="padding-top:40px;"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>`;
+    state.token = saved;
+    try {
+      const res = await api('getSession', saved);
+      if (res && res.success) { state.user = res.user; await loadTreinos(); return; }
+    } catch (e) {}
+    localStorage.removeItem('client_token');
+    state.token = null;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

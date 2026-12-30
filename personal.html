@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WOLF FIT — Personal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
+:root { --bg: #050505; --surface: #111111; --surface-2: #181818; --border: #242424; --border-2: #2e2e2e; --red: #e11d2e; --red-bright: #ff2d3f; --red-dark: #6b0000; --text: #f5f5f5; --muted: #8a8a8a; --green: #22c55e; --green-bright: #4ade80; --yellow: #facc15; --yellow-bright: #fde047; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; overflow-x: hidden; }
+body { display: flex; justify-content: center; position: relative; }
+body::before { content: ''; position: fixed; top: -250px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(225,29,46,.18) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+#app { width: 100%; max-width: 600px; padding: 16px 16px 40px; position: relative; z-index: 1; }
+#top-loader { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #ff2d3f, #ff6b6b, #e11d2e); box-shadow: 0 0 14px rgba(255,45,63,.8); z-index: 9999; opacity: 0; transition: opacity .2s; }
+#top-loader.active { opacity: 1; animation: loaderMove 1.2s ease-in-out infinite; }
+@keyframes loaderMove { 0% { width: 0%; left: 0%; } 50% { width: 70%; left: 15%; } 100% { width: 0%; left: 100%; } }
+.btn { position: relative; overflow: hidden; background: linear-gradient(135deg, #ff2d3f 0%, #c1121f 100%); color: #fff; border: none; padding: 14px 20px; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; width: 100%; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px rgba(225,29,46,.35), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, opacity .2s, filter .2s; user-select: none; }
+.btn:active { transform: scale(.96); filter: brightness(.9); }
+.btn:disabled, .btn.loading { opacity: .65; cursor: not-allowed; pointer-events: none; }
+.btn-secondary { background: #1a1a1a; color: #e5e5e5; border: 1px solid var(--border-2); box-shadow: none; }
+.btn-danger { background: linear-gradient(135deg, #c1121f, #7f1010); color: #fff; }
+.btn-small { padding: 8px 14px; font-size: 12px; min-height: 34px; width: auto; letter-spacing: 1px; }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); transform: scale(0); animation: rippleAnim .55s ease-out; pointer-events: none; }
+@keyframes rippleAnim { to { transform: scale(14); opacity: 0; } }
+.spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.screen-anim { animation: screenIn .3s cubic-bezier(.22,1,.36,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.login-hero { text-align: center; margin-bottom: 34px; padding-top: 36px; }
+.hero-logo { display: inline-block; margin-bottom: 8px; animation: logoPulse 3s ease-in-out infinite; }
+@keyframes logoPulse { 0%,100% { filter: drop-shadow(0 0 12px rgba(225,29,46,.35)); } 50% { filter: drop-shadow(0 0 24px rgba(255,45,63,.7)); } }
+.hero-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 46px; letter-spacing: 5px; line-height: 1; color: var(--text); }
+.hero-title span { color: var(--red-bright); }
+.claws { display: flex; gap: 7px; justify-content: center; margin: 14px 0 12px; }
+.claws span { width: 3px; height: 20px; background: var(--red-bright); transform: skewX(-18deg); border-radius: 2px; box-shadow: 0 0 8px rgba(255,45,63,.5); }
+.hero-sub { font-size: 11px; letter-spacing: 3px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.app-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mini-logo { flex-shrink: 0; }
+.app-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { font-size: 10px; letter-spacing: 2px; color: var(--red-bright); font-weight: 700; margin-top: 3px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; transition: transform .12s ease, background .2s, border-color .2s; }
+.card-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.2px; margin-bottom: 6px; line-height: 1.1; }
+.treino-card { position: relative; padding-left: 20px; cursor: pointer; }
+.treino-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; background: linear-gradient(180deg, var(--red-bright), var(--red-dark)); border-radius: 3px; }
+.treino-card:active { background: var(--surface-2); transform: scale(.98); }
+.treino-card.completo { border-color: var(--green); box-shadow: 0 0 20px rgba(34,197,94,.25); }
+.treino-card.completo::before { background: linear-gradient(180deg, var(--green-bright), #166534); }
+.treino-card.incompleto { border-color: var(--yellow); opacity: .65; box-shadow: 0 0 18px rgba(250,204,21,.25); }
+.treino-card.incompleto::before { background: linear-gradient(180deg, var(--yellow-bright), #854d0e); }
+.treino-card.incompleto .card-title { color: var(--yellow-bright); }
+.badge { display: inline-block; background: var(--red); color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.badge-done { display: inline-flex; align-items: center; gap: 4px; background: var(--green); color: #052e16; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 12px rgba(34,197,94,.5); }
+.badge-partial { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,180,0,.15); color: #ffb400; border: 1px solid #ffb400; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.badge-fechado { display: inline-flex; align-items: center; gap: 4px; background: rgba(250,204,21,.15); color: var(--yellow-bright); border: 1px solid var(--yellow); padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 12px rgba(250,204,21,.35); }
+.muted { color: var(--muted); font-size: 13px; }
+.error { background: rgba(225,29,46,.12); color: #ff6b6b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; border-left: 3px solid var(--red); animation: shakeErr .4s ease; }
+@keyframes shakeErr { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.label { display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.input, .select { width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-2); background: #0f0f0f; color: var(--text); font-size: 15px; margin-bottom: 14px; outline: none; font-family: 'Inter', sans-serif; transition: border-color .2s, box-shadow .2s, background .2s; }
+.select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23ff2d3f' stroke-width='2' fill='none'/></svg>"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.input:focus, .select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(225,29,46,.2); background-color: #131313; }
+.input::placeholder { color: #4a4a4a; }
+.form-section { background: var(--surface); border: 1px solid var(--border-2); border-radius: 14px; padding: 18px 16px 6px; margin-bottom: 16px; animation: fadeUp .25s ease; position: relative; overflow: hidden; }
+.form-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--red-bright), transparent); }
+.form-section h3 { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 20px; letter-spacing: 1.2px; margin-bottom: 14px; }
+.progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.progress-header .label-prog { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.progress-header .count { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--red-bright); line-height: 1; }
+.progress-bar { height: 8px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #ff2d3f, #ff6b6b); border-radius: 4px; transition: width .4s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 0 8px rgba(255,45,63,.5); }
+.progress-fill.complete { background: linear-gradient(90deg, #22c55e, #4ade80, #22c55e); background-size: 200% 100%; animation: shimmerBar 1.5s infinite; }
+@keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.exercise-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: center; animation: fadeUp .25s ease both; transition: border-color .2s, background .2s; }
+.exercise-item.checked { border-color: var(--green-bright); background: linear-gradient(90deg, rgba(34,197,94,.15), rgba(34,197,94,.03)); box-shadow: 0 0 14px rgba(34,197,94,.2); }
+.exercise-num { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 26px; color: #555; line-height: 1; min-width: 32px; transition: color .2s, text-shadow .2s; }
+.exercise-item.checked .exercise-num { color: var(--green-bright); text-shadow: 0 0 12px rgba(34,197,94,.4); }
+.exercise-info { flex: 1; min-width: 0; }
+.exercise-name { font-weight: 700; margin-bottom: 3px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.exercise-name .ex-info-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,45,63,.15); color: var(--red-bright); font-size: 11px; font-weight: 800; flex-shrink: 0; cursor: pointer; transition: all .15s; border: 1px solid rgba(255,45,63,.4); }
+.exercise-name .ex-info-btn:hover { background: var(--red-bright); color: #fff; }
+.exercise-detail { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; letter-spacing: .3px; }
+.exercise-check-box { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border-2); background: transparent; display: flex; align-items: center; justify-content: center; font-size: 16px; color: transparent; flex-shrink: 0; transition: all .2s; }
+.exercise-item.checked .exercise-check-box { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 0 12px rgba(34,197,94,.6); }
+.client-row { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; border-radius: 14px; margin-bottom: 10px; cursor: pointer; position: relative; padding-left: 20px; transition: transform .12s ease, background .2s, border-color .2s; animation: fadeUp .25s ease both; }
+.client-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: linear-gradient(180deg, var(--red-bright), var(--red-dark)); border-radius: 3px; transition: top .2s, bottom .2s, box-shadow .2s; }
+.client-row:active { background: var(--surface-2); transform: scale(.98); }
+.client-row.loading-row { opacity: .5; pointer-events: none; }
+.cat-scroll { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 8px; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-chip { background: var(--surface); color: var(--muted); border: 1px solid var(--border-2); padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: all .18s cubic-bezier(.34,1.56,.64,1); min-height: 36px; }
+.cat-chip:active { transform: scale(.93); }
+.cat-chip.active { background: linear-gradient(135deg, #ff2d3f, #c1121f); color: #fff; border-color: var(--red-bright); transform: scale(1.04); box-shadow: 0 4px 14px rgba(255,45,63,.4); }
+.exercise-check { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: transform .15s cubic-bezier(.34,1.56,.64,1), border-color .15s, background .15s; animation: fadeUp .25s ease both; }
+.exercise-check:active { transform: scale(.98); }
+.exercise-check.selected { border-color: var(--red-bright); background: linear-gradient(90deg, rgba(225,29,46,.15), rgba(225,29,46,.05)); animation: checkPop .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 0 14px rgba(255,45,63,.25); }
+@keyframes checkPop { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.exercise-check input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--red-bright); cursor: pointer; flex-shrink: 0; min-width: 22px; }
+.exercise-check span { font-size: 14px; font-weight: 500; }
+.sticky-action { position: sticky; bottom: 0; padding: 16px 0; background: linear-gradient(transparent, #050505 30%); margin-top: 20px; animation: slideUp .3s cubic-bezier(.22,1,.36,1); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.step-badge { display: inline-block; background: linear-gradient(135deg, #ff2d3f, #c1121f); color: #fff; padding: 5px 12px; border-radius: 8px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(255,45,63,.4); }
+.config-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px 10px; margin-bottom: 12px; position: relative; overflow: hidden; animation: fadeUp .25s ease both; }
+.config-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--red-bright), transparent); }
+.config-card-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 20px; letter-spacing: 1.2px; margin-bottom: 14px; color: #fff; }
+.historico-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--surface); border-left: 3px solid var(--red-bright); border-radius: 8px; margin-bottom: 6px; font-size: 13px; animation: fadeUp .25s ease both; }
+.historico-item .date { font-weight: 600; color: #d0d0d0; }
+.section-title { display: flex; align-items: center; gap: 10px; margin: 20px 0 12px; }
+.section-title .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #2e2e2e); }
+.section-title .line.right { background: linear-gradient(90deg, #2e2e2e, transparent); }
+.section-title .text { font-size: 11px; letter-spacing: 2px; color: #ff2d3f; font-weight: 700; }
+.summary-bar { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, rgba(225,29,46,.2), rgba(225,29,46,.05)); border: 1px solid var(--red-bright); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; animation: fadeUp .3s ease; box-shadow: 0 0 20px rgba(225,29,46,.2); }
+.summary-bar .icon { font-size: 20px; filter: drop-shadow(0 0 8px rgba(255,45,63,.7)); }
+.summary-bar strong { color: var(--red-bright); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+.summary-bar .last { margin-left: auto; font-size: 11px; color: var(--muted); text-align: right; line-height: 1.3; }
+.day-chip { display: flex; align-items: center; gap: 6px; background: var(--surface); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; transition: all .15s; }
+.day-chip input { accent-color: var(--red-bright); width: 18px; height: 18px; cursor: pointer; }
+.day-chip span { font-size: 13px; font-weight: 600; }
+.day-chip.selected { border-color: var(--red-bright); background: linear-gradient(90deg, rgba(225,29,46,.15), rgba(225,29,46,.03)); }
+.hidden { display: none !important; }
+.center { text-align: center; }
+.flex { display: flex; gap: 10px; }
+.flex > * { flex: 1; }
+.mb { margin-bottom: 16px; }
+.mt { margin-top: 16px; }
+#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10000; width: calc(100% - 32px); max-width: 420px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #141414; color: var(--text); padding: 14px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.7); border: 1px solid var(--border-2); border-left: 3px solid var(--red-bright); pointer-events: auto; animation: toastIn .3s cubic-bezier(.22,1,.36,1); display: flex; align-items: center; gap: 10px; }
+.toast.error { border-left-color: #ff4444; }
+.toast.info { border-left-color: #6b6b6b; }
+.toast.out { animation: toastOut .25s ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-20px) scale(.95); } }
+#modal-overlay, #date-modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; z-index: 10001; padding: 24px; animation: overlayIn .2s ease; backdrop-filter: blur(4px); }
+#modal-overlay.show, #date-modal.show { display: flex; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-box { background: var(--surface); border: 1px solid var(--border-2); border-radius: 16px; padding: 22px; width: 100%; max-width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,.8); animation: modalPop .28s cubic-bezier(.34,1.56,.64,1); position: relative; overflow: hidden; }
+.modal-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red-bright), var(--red-dark)); }
+@keyframes modalPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+.modal-box h3 { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.5px; margin-bottom: 10px; }
+.modal-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions .btn { flex: 1; }
+.loading-card { height: 90px; border-radius: 14px; margin-bottom: 12px; background: linear-gradient(90deg, #111 25%, #1a1a1a 50%, #111 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ===== MODAL EXERCÍCIO ===== */
+#ex-modal { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 10002; padding: 20px; backdrop-filter: blur(4px); }
+#ex-modal.show { display: flex; }
+.ex-modal-box { background: var(--surface); border: 1px solid var(--border-2); border-radius: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.8); animation: modalPop .28s cubic-bezier(.34,1.56,.64,1); position: relative; }
+.ex-modal-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red-bright), var(--red-dark)); }
+.ex-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 10px; gap: 10px; }
+.ex-modal-title { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1.2px; line-height: 1.1; }
+.ex-modal-close { background: #1a1a1a; border: 1px solid var(--border-2); color: #e5e5e5; width: 34px; height: 34px; border-radius: 8px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.ex-modal-gif-wrap { padding: 0 18px; }
+.ex-modal-gif { width: 100%; border-radius: 12px; background: #000; display: block; min-height: 160px; }
+.ex-modal-guide { padding: 14px 18px 18px; font-size: 14px; color: #d0d0d0; line-height: 1.6; }
+.ex-modal-guide strong { color: var(--red-bright); }
+.ex-modal-no-gif { padding: 30px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ===== HEADER FIXO ===== */
+.app-header {
+  position: fixed !important;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  padding: 16px !important;
+  margin: 0 !important;
+  background: rgba(5,5,5,.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  z-index: 900;
+}
+</style>
+</head>
+<body>
+<div id="top-loader"></div>
+<div id="toast-container"></div>
+
+<div id="modal-overlay">
+  <div class="modal-box">
+    <h3 id="modal-title">Confirmar</h3>
+    <p id="modal-msg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="modal-cancel">Cancelar</button>
+      <button class="btn btn-danger" id="modal-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="date-modal" style="display:none;">
+  <div class="modal-box">
+    <h3 id="date-modal-title">Escolher data</h3>
+    <p id="date-modal-msg" style="margin-bottom:14px;">Selecione a nova data do treino:</p>
+    <input class="input" type="date" id="date-modal-input" style="margin-bottom:18px;">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="date-modal-cancel">Cancelar</button>
+      <button class="btn" id="date-modal-ok">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="ex-modal">
+  <div class="ex-modal-box">
+    <div class="ex-modal-header">
+      <div class="ex-modal-title" id="ex-modal-title"></div>
+      <button class="ex-modal-close" id="ex-modal-close">✕</button>
+    </div>
+    <div class="ex-modal-gif-wrap" id="ex-modal-gif-wrap"></div>
+    <div class="ex-modal-guide" id="ex-modal-guide"></div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script src="guia.js"></script>
+<script src="config.js"></script>
+
+<script>
+const EXERCISE_LIBRARY = {
+  "Peito": ["Supino reto", "Supino inclinado", "Supino declinado", "Crucifixo", "Crossover", "Peck deck", "Flexão de braço"],
+  "Costas": ["Puxada frontal (pulley)", "Puxada supinada", "Remada baixa", "Remada curvada", "Remada unilateral", "Barra fixa"],
+  "Ombros": ["Desenvolvimento com halteres", "Desenvolvimento militar", "Elevação lateral", "Elevação frontal", "Remada alta", "Encolhimento"],
+  "Bíceps": ["Rosca direta", "Rosca alternada", "Rosca martelo", "Rosca scott", "Rosca concentrada"],
+  "Tríceps": ["Tríceps pulley (corda)", "Tríceps testa", "Tríceps francês", "Tríceps coice", "Mergulho"],
+  "Pernas": ["Agachamento livre", "Agachamento smith", "Leg press", "Cadeira extensora", "Cadeira flexora", "Mesa flexora", "Stiff", "Avanço (afundo)", "Búlgaro", "Panturrilha em pé", "Panturrilha sentado", "Cadeira adutora", "Cadeira abdutora"],
+  "Glúteos": ["Elevação pélvica", "Glúteo 4 apoios"],
+  "Abdômen": ["Abdominal crunch", "Abdominal infra", "Prancha", "Abdominal oblíquo", "Elevação de pernas"],
+  "Cardio": ["Esteira", "Bike", "Elíptico", "Escada"]
+};
+
+const DIAS_SEMANA = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+
+const state = {
+  token: null, user: null, screen: 'login', error: null,
+  clientes: [], selectedCliente: null,
+  treinos: [], selectedTreino: null,
+  showForm: false, libraryCategory: null,
+  selectedExercises: {}, creatingNewTreino: false, newTreinoDia: '',
+  newTreinoData: '',
+  config: null,
+  gifMap: null, guideMap: null, auxLoaded: false
+};
+
+let pendingCalls = 0;
+let __svgUid = 0;
+
+function wolfLogo(size = 110) {
+  const u = ++__svgUid;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+    <defs>
+      <linearGradient id="wg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff2d3f"/><stop offset="60%" stop-color="#e11d2e"/><stop offset="100%" stop-color="#6b0000"/></linearGradient>
+      <filter id="wglow${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path filter="url(#wglow${u})" d="M30 20 L55 55 L75 45 L100 60 L125 45 L145 55 L170 20 L165 70 L150 110 L120 145 L100 170 L80 145 L50 110 L35 70 Z" fill="url(#wg${u})"/>
+    <polygon points="72,88 90,84 87,100" fill="#050505"/>
+    <polygon points="128,88 110,84 113,100" fill="#050505"/>
+  </svg>`;
+}
+
+function updateTopLoader() { const el = document.getElementById('top-loader'); if (pendingCalls > 0) el.classList.add('active'); else el.classList.remove('active'); }
+function api(fn, ...args) {
+  pendingCalls++; updateTopLoader();
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(res => { pendingCalls = Math.max(0, pendingCalls - 1); updateTopLoader(); resolve(res); })
+      .withFailureHandler(err => { pendingCalls = Math.max(0, pendingCalls - 1); updateTopLoader(); reject(err); })[fn](...args);
+  });
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('.btn');
+  if (!btn || btn.disabled || btn.classList.contains('loading')) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+function setBtnLoading(btn, text) { if (!btn) return; btn.dataset.originalHtml = btn.innerHTML; btn.disabled = true; btn.classList.add('loading'); btn.innerHTML = `<span class="spinner"></span><span>${text || 'Aguarde...'}</span>`; }
+function resetBtnLoading(btn) { if (!btn) return; btn.disabled = false; btn.classList.remove('loading'); if (btn.dataset.originalHtml) { btn.innerHTML = btn.dataset.originalHtml; delete btn.dataset.originalHtml; } }
+function showToast(msg, type = 'success', duration = 2500) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type === 'error' ? '⚠️' : type === 'info' ? 'ℹ️' : '✓';
+  t.innerHTML = `<span>${icon}</span><span>${esc(msg)}</span>`;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, duration);
+}
+
+let modalResolve = null;
+function showConfirm(title, msg) {
+  return new Promise(resolve => {
+    modalResolve = resolve;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-msg').textContent = msg;
+    document.getElementById('modal-overlay').classList.add('show');
+  });
+}
+document.getElementById('modal-cancel').onclick = () => { document.getElementById('modal-overlay').classList.remove('show'); if (modalResolve) { modalResolve(false); modalResolve = null; } };
+document.getElementById('modal-ok').onclick = () => { document.getElementById('modal-overlay').classList.remove('show'); if (modalResolve) { modalResolve(true); modalResolve = null; } };
+
+/* ===== DATE MODAL ===== */
+let dateModalResolve = null;
+function showDateModal(title, msg, currentDate) {
+  return new Promise(resolve => {
+    dateModalResolve = resolve;
+    document.getElementById('date-modal-title').textContent = title;
+    document.getElementById('date-modal-msg').textContent = msg;
+    document.getElementById('date-modal-input').value = currentDate || '';
+    document.getElementById('date-modal').style.display = 'flex';
+  });
+}
+document.getElementById('date-modal-cancel').onclick = () => {
+  document.getElementById('date-modal').style.display = 'none';
+  if (dateModalResolve) { dateModalResolve(null); dateModalResolve = null; }
+};
+document.getElementById('date-modal-ok').onclick = () => {
+  const val = document.getElementById('date-modal-input').value;
+  document.getElementById('date-modal').style.display = 'none';
+  if (dateModalResolve) { dateModalResolve(val || null); dateModalResolve = null; }
+};
+
+function esc(s) { if (s == null) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showErr(elId, msg) { const el = document.getElementById(elId); if (!el) return; el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 4000); }
+
+function normalizeName(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function formatDateBR(iso) {
+  const parts = String(iso || '').split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return iso || '';
+}
+
+function todayISO() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function render(skipAnim) {
+  const app = document.getElementById('app');
+  if (!skipAnim) { app.classList.remove('screen-anim'); void app.offsetWidth; }
+  app.style.paddingTop = (state.screen === 'login') ? '16px' : '92px';
+  switch (state.screen) {
+    case 'login': renderLogin(app); break;
+    case 'clients': renderClients(app); break;
+    case 'client-detail': renderClientDetail(app); break;
+    case 'workout-detail': renderWorkoutDetail(app); break;
+    case 'library-select': renderLibrarySelect(app); break;
+    case 'library-config': renderLibraryConfig(app); break;
+    case 'settings': renderSettings(app); break;
+  }
+  if (!skipAnim) app.classList.add('screen-anim');
+}
+
+/* ===== LOGIN ===== */
+function renderLogin(app) {
+  app.innerHTML = `
+    <div class="login-hero">
+      <div class="hero-logo">${wolfLogo(120)}</div>
+      <h1 class="hero-title">WOLF <span>FIT</span></h1>
+      <div class="claws"><span></span><span></span><span></span></div>
+      <p class="hero-sub">Área do Personal</p>
+    </div>
+    ${state.error ? `<div class="error">${esc(state.error)}</div>` : ''}
+    <label class="label">Usuário</label>
+    <input class="input" id="usuario" placeholder="usuário" autocapitalize="none" autocomplete="username">
+    <label class="label">Senha</label>
+    <input class="input" id="senha" type="password" placeholder="senha" autocomplete="current-password">
+    <button class="btn mt" id="btn-login">Entrar</button>
+    <p class="muted center" style="margin-top:24px; font-size:11px; letter-spacing:2px;">SYS.V13.0 • personal / personal123</p>
+  `;
+  document.getElementById('btn-login').onclick = doLogin;
+  document.getElementById('senha').addEventListener('keypress', e => { if (e.key === 'Enter') doLogin(); });
+}
+
+async function doLogin() {
+  const usuario = document.getElementById('usuario').value.trim();
+  const senha = document.getElementById('senha').value;
+  if (!usuario || !senha) { state.error = 'Preencha usuário e senha'; render(); showToast('Preencha usuário e senha', 'error'); return; }
+  state.error = null;
+  const btn = document.getElementById('btn-login');
+  setBtnLoading(btn, 'Entrando...');
+  try {
+    const res = await api('login', usuario, senha, 'personal');
+    if (!res || !res.success) { resetBtnLoading(btn); state.error = (res && res.message) || 'Erro no servidor'; render(); showToast((res && res.message) || 'Erro no login', 'error'); return; }
+    state.token = res.token; state.user = res.user;
+    localStorage.setItem('personal_token', res.token);
+    await loadClientes(true);
+  } catch (e) { resetBtnLoading(btn); state.error = 'Erro: ' + e.message; render(); showToast('Erro de conexão', 'error'); }
+}
+
+/* ===== AUX (lazy) ===== */
+async function ensureAuxData() {
+  if (state.auxLoaded) return;
+  try {
+    const [gifRes, guideRes] = await Promise.all([
+      api('getGifMapPublic').catch(() => null),
+      api('getExerciseGuide').catch(() => null)
+    ]);
+    state.gifMap = (gifRes && gifRes.success !== false) ? gifRes : (gifRes || {});
+    state.guideMap = (guideRes && guideRes.success) ? (guideRes.guide || {}) : {};
+    state.auxLoaded = true;
+  } catch (e) { state.gifMap = {}; state.guideMap = {}; state.auxLoaded = true; }
+}
+
+/* ===== CLIENTES ===== */
+async function loadClientes(isAfterLogin) {
+  try {
+    const res = await api('listarClientes', state.token);
+    if (!res || !res.success) {
+      if (res && res.message === 'Não autorizado') { logout(); return; }
+      state.error = (res && res.message) || 'Erro no servidor';
+      render(); return;
+    }
+    state.clientes = res.clientes;
+    state.screen = 'clients';
+    render();
+    if (isAfterLogin) showToast('Bem-vindo, ' + state.user.nome, 'success');
+  } catch (e) { state.error = e.message; render(); showToast('Erro ao carregar clientes', 'error'); }
+}
+
+function renderClients(app) {
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <div class="mini-logo">${wolfLogo(34)}</div>
+        <div>
+          <div class="app-title">Olá, ${esc(state.user.nome)}</div>
+          <div class="app-sub">MEUS CLIENTES (${state.clientes.length})</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-small" id="btn-settings" title="Configurações">⚙️</button>
+        <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+      </div>
+    </div>
+    <button class="btn mb" id="btn-toggle-form">${state.showForm ? '✕ Cancelar' : '+ Novo Cliente'}</button>
+    <div class="form-section ${state.showForm ? '' : 'hidden'}" id="form-new-cliente">
+      <h3>Novo Cliente</h3>
+      <div class="error" id="c-error" style="display:none;"></div>
+      <label class="label">Nome</label>
+      <input class="input" id="c-nome" placeholder="Nome completo">
+      <label class="label">Usuário (login)</label>
+      <input class="input" id="c-usuario" placeholder="ex: joao123" autocapitalize="none">
+      <label class="label">Senha</label>
+      <input class="input" id="c-senha" placeholder="senha">
+      <button class="btn" id="btn-save-cliente" style="margin-bottom:14px;">Criar Cliente</button>
+    </div>
+    ${state.clientes.length === 0
+      ? `<div class="card center" style="padding:40px 20px;"><div style="display:inline-block; margin-bottom:12px;">${wolfLogo(60)}</div><p class="muted">Nenhum cliente cadastrado ainda.</p></div>`
+      : state.clientes.map((c, i) => `
+        <div class="client-row" data-cliente="${esc(c.id)}" style="animation-delay: ${i * 45}ms;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">${esc(c.nome)}</div>
+            <div class="muted" style="font-size:12px; margin-top:2px;">@${esc(c.usuario)}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge">${esc(c.ativo).toLowerCase() === 'sim' ? 'Ativo' : 'Inativo'}</span>
+            <button class="btn btn-danger btn-small" data-del-cliente="${esc(c.id)}">🗑</button>
+          </div>
+        </div>`).join('')}
+  `;
+  document.getElementById('btn-logout').onclick = logout;
+  document.getElementById('btn-settings').onclick = openSettings;
+  document.getElementById('btn-toggle-form').onclick = () => { state.showForm = !state.showForm; render(); };
+  document.getElementById('btn-save-cliente').onclick = createCliente;
+  app.querySelectorAll('[data-cliente]').forEach(el => {
+    el.onclick = (ev) => {
+      if (ev.target.closest('[data-del-cliente]')) return;
+      el.classList.add('loading-row');
+      state.selectedCliente = state.clientes.find(c => c.id === el.dataset.cliente);
+      loadTreinosCliente();
+    };
+  });
+  app.querySelectorAll('[data-del-cliente]').forEach(btn => {
+    btn.onclick = async (ev) => {
+      ev.stopPropagation();
+      const ok = await showConfirm('Excluir cliente', 'Excluir este cliente e todos os seus treinos? Esta ação não pode ser desfeita.');
+      if (!ok) return;
+      setBtnLoading(btn, '');
+      try {
+        const r = await api('deletarCliente', state.token, btn.dataset.delCliente);
+        if (!r || !r.success) { resetBtnLoading(btn); showToast((r && r.message) || 'Erro no servidor', 'error'); return; }
+        showToast('Cliente excluído', 'success');
+        await loadClientes();
+      } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+    };
+  });
+}
+
+async function createCliente() {
+  const nome = document.getElementById('c-nome').value.trim();
+  const usuario = document.getElementById('c-usuario').value.trim();
+  const senha = document.getElementById('c-senha').value;
+  if (!nome || !usuario || !senha) { showErr('c-error', 'Preencha todos os campos'); showToast('Preencha todos os campos', 'error'); return; }
+  const btn = document.getElementById('btn-save-cliente');
+  setBtnLoading(btn, 'Criando...');
+  try {
+    const res = await api('criarCliente', state.token, { nome, usuario, senha });
+    if (!res || !res.success) { resetBtnLoading(btn); showErr('c-error', (res && res.message) || 'Erro no servidor'); showToast((res && res.message) || 'Erro ao criar', 'error'); return; }
+    state.showForm = false;
+    await loadClientes();
+    showToast('Cliente criado com sucesso', 'success');
+  } catch (e) { resetBtnLoading(btn); showErr('c-error', 'Erro: ' + e.message); showToast('Erro: ' + e.message, 'error'); }
+}
+
+/* ===== DETALHE CLIENTE ===== */
+async function loadTreinosCliente() {
+  try {
+    const res = await api('listarTreinos', state.token, state.selectedCliente.id);
+    if (!res || !res.success) { showToast((res && res.message) || 'Erro no servidor', 'error'); render(); return; }
+    state.treinos = res.treinos;
+    state.showForm = false;
+    state.screen = 'client-detail';
+    render();
+  } catch (e) { showToast('Erro: ' + e.message, 'error'); render(); }
+}
+
+function renderClientDetail(app) {
+  let totalFeitosHoje = 0;
+  let totalConclusoes = 0;
+  let ultimaConclusao = '';
+  state.treinos.forEach(t => {
+    totalFeitosHoje += (t.feitos_hoje || []).length;
+    totalConclusoes += (t.conclusoes || []).length;
+    (t.conclusoes || []).forEach(c => {
+      if (!ultimaConclusao || String(c.data_conclusao) > ultimaConclusao) ultimaConclusao = c.data_texto;
+    });
+  });
+
+  const treinosOrdenados = state.treinos.slice().sort((a, b) =>
+    String(b.criado_em || '').localeCompare(String(a.criado_em || ''))
+  );
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Clientes</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-small" id="btn-refresh" title="Atualizar">↻</button>
+        <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+      </div>
+    </div>
+    <div class="card mb" style="position:relative; padding-left:20px;">
+      <div style="position:absolute; left:0; top:14px; bottom:14px; width:3px; background:linear-gradient(180deg, #ff2d3f, #6b0000); border-radius:3px;"></div>
+      <div class="card-title">${esc(state.selectedCliente.nome)}</div>
+      <p class="muted">@${esc(state.selectedCliente.usuario)}</p>
+      ${totalFeitosHoje > 0 ? `<p class="muted" style="color:#ff6b6b; margin-top:6px; font-weight:600; font-size:12px;">🔥 ${totalFeitosHoje} exercício${totalFeitosHoje !== 1 ? 's' : ''} feito${totalFeitosHoje !== 1 ? 's' : ''} hoje</p>` : ''}
+    </div>
+
+    ${totalConclusoes > 0 ? `
+      <div class="summary-bar">
+        <span class="icon">🔥</span>
+        <div><strong>${totalConclusoes}</strong> <span style="font-size:12px; color:#ccc;">conclusõ${totalConclusoes !== 1 ? 'es' : 'ão'}</span></div>
+        <div class="last">Última<br><strong style="font-size:11px; font-family:Inter; color:#ff2d3f; letter-spacing:0;">${esc(ultimaConclusao)}</strong></div>
+      </div>
+    ` : ''}
+
+    <button class="btn btn-secondary mb" id="btn-pular-todos">⏭ Pular todos (cascata)</button>
+    <button class="btn mb" id="btn-new-treino">+ Criar Treino (marcar exercícios)</button>
+    ${treinosOrdenados.length === 0
+      ? `<div class="card center"><p class="muted">Nenhum treino ainda. Toque em "+ Criar Treino" para começar.</p></div>`
+      : treinosOrdenados.map((t, i) => {
+        const feitos = (t.feitos_hoje || []).length;
+        const total = t.exercicios.length;
+        const pct = total > 0 ? (feitos / total) * 100 : 0;
+        const completoHoje = t.completo_hoje;
+        const parcial = feitos > 0 && !completoHoje;
+        const totalConcl = (t.conclusoes || []).length;
+        const ultima = (t.conclusoes && t.conclusoes[0]) ? t.conclusoes[0].data_texto : '';
+        const incompleto = t.incompleto;
+        const concluido = t.concluido;
+        const cardClass = incompleto ? 'incompleto' : (completoHoje || concluido) ? 'completo' : '';
+        const dataAg = t.data_agendada ? formatDateBR(t.data_agendada) : '';
+        return `
+        <div class="card treino-card ${cardClass}" data-treino="${esc(t.id)}" style="animation: fadeUp .25s ease both; animation-delay: ${i * 45}ms;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+            <div class="card-title">${esc(t.nome)}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${incompleto ? `<span class="badge-fechado">⚠ Fechado</span>` : (completoHoje || concluido) ? `<span class="badge-done">✓ Hoje</span>` : parcial ? `<span class="badge-partial">${feitos}/${total} hoje</span>` : ''}
+              ${t.dia_semana ? `<span class="badge">${esc(t.dia_semana)}</span>` : ''}
+            </div>
+          </div>
+          ${dataAg ? `<p class="muted" style="margin-bottom:6px; font-size:12px;">📅 ${esc(dataAg)}</p>` : ''}
+          ${t.descricao ? `<p class="muted" style="margin-bottom:8px;">${esc(t.descricao)}</p>` : ''}
+          ${total > 0 ? `<div class="progress-bar" style="height:6px; margin-bottom:8px;"><div class="progress-fill ${(completoHoje || concluido) ? 'complete' : ''}" style="width: ${pct}%;"></div></div>` : ''}
+          <p class="muted">${total} exercício${total !== 1 ? 's' : ''} • toque para ver</p>
+          ${totalConcl > 0
+            ? `<p class="muted" style="color:#ff6b6b; margin-top:6px; font-weight:600; font-size:12px;">✓ Concluído ${totalConcl}x • Última: ${esc(ultima)}</p>`
+            : `<p class="muted" style="margin-top:6px; font-size:12px; opacity:.6;">Ainda não concluído</p>`}
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-small" data-remarcar="${esc(t.id)}">📅 Remarcar</button>
+          </div>
+        </div>`;
+      }).join('')}
+  `;
+  document.getElementById('btn-back').onclick = () => { state.screen = 'clients'; render(); };
+  document.getElementById('btn-logout').onclick = logout;
+  document.getElementById('btn-refresh').onclick = async (e) => {
+    e.currentTarget.textContent = '⏳';
+    await loadTreinosCliente();
+    showToast('Atualizado', 'info');
+  };
+  document.getElementById('btn-new-treino').onclick = () => startNewTreino();
+  document.getElementById('btn-pular-todos').onclick = pularTodos;
+  app.querySelectorAll('[data-treino]').forEach(el => {
+    el.onclick = (ev) => {
+      if (ev.target.closest('[data-remarcar]')) return;
+      state.selectedTreino = state.treinos.find(t => t.id === el.dataset.treino);
+      state.screen = 'workout-detail';
+      render();
+    };
+  });
+  app.querySelectorAll('[data-remarcar]').forEach(btn => {
+    btn.onclick = async (ev) => {
+      ev.stopPropagation();
+      const treino = state.treinos.find(t => t.id === btn.dataset.remarcar);
+      if (!treino) return;
+      const novaData = await showDateModal('Remarcar treino', 'Escolha a nova data para este treino:', treino.data_agendada || todayISO());
+      if (!novaData) return;
+      setBtnLoading(btn, '');
+      try {
+        const r = await api('pularTreino', state.token, treino.id, novaData);
+        if (!r || !r.success) { resetBtnLoading(btn); showToast((r && r.message) || 'Erro no servidor', 'error'); return; }
+        showToast('Data atualizada', 'success');
+        await loadTreinosCliente();
+      } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+    };
+  });
+}
+
+async function pularTodos() {
+  const ok = await showConfirm('Pular todos (cascata)', 'Todos os treinos não concluídos serão empurrados para a data do próximo. O último vai para +1 dia. Confirmar?');
+  if (!ok) return;
+  const btn = document.getElementById('btn-pular-todos');
+  setBtnLoading(btn, 'Pulando...');
+  try {
+    const r = await api('pularTodosTreinos', state.token, state.selectedCliente.id);
+    if (!r || !r.success) { resetBtnLoading(btn); showToast((r && r.message) || 'Erro no servidor', 'error'); return; }
+    showToast(`${r.atualizados || 0} treino(s) remarcado(s)`, 'success');
+    await loadTreinosCliente();
+  } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+}
+
+function startNewTreino() {
+  state.creatingNewTreino = true;
+  state.selectedTreino = null;
+  state.selectedExercises = {};
+  state.newTreinoDia = '';
+  state.newTreinoData = todayISO();
+  state.libraryCategory = Object.keys(EXERCISE_LIBRARY)[0];
+  state.screen = 'library-select';
+  render();
+}
+
+/* ===== DETALHE DO TREINO ===== */
+function renderWorkoutDetail(app) {
+  const t = state.selectedTreino;
+  const feitosMap = {};
+  (t.feitos_hoje || []).forEach(f => { feitosMap[String(f.exercicio_id)] = f; });
+  const feitos = (t.feitos_hoje || []).length;
+  const total = t.exercicios.length;
+  const pct = total > 0 ? (feitos / total) * 100 : 0;
+  const completoHoje = t.completo_hoje;
+  const conclusoes = t.conclusoes || [];
+  const dataAg = t.data_agendada ? formatDateBR(t.data_agendada) : '';
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Treinos</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-small" id="btn-refresh" title="Atualizar">↻</button>
+        <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+      </div>
+    </div>
+    <div class="card mb" style="position:relative; padding-left:20px;">
+      <div style="position:absolute; left:0; top:14px; bottom:14px; width:3px; background:linear-gradient(180deg, #ff2d3f, #6b0000); border-radius:3px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+        <div class="card-title">${esc(t.nome)}</div>
+        ${t.dia_semana ? `<span class="badge">${esc(t.dia_semana)}</span>` : ''}
+      </div>
+      ${dataAg ? `<p class="muted" style="margin-bottom:4px; font-size:12px;">📅 ${esc(dataAg)}</p>` : ''}
+      ${t.descricao ? `<p class="muted">${esc(t.descricao)}</p>` : ''}
+      <button class="btn btn-danger btn-small mt" id="btn-del-treino" style="margin-top:12px;">🗑 Excluir treino</button>
+    </div>
+    <button class="btn mb" id="btn-add-ex">+ Marcar mais exercícios</button>
+
+    ${total > 0 ? `
+      <div class="progress-card">
+        <div class="progress-header">
+          <span class="label-prog">Progresso de hoje</span>
+          <span class="count">${feitos}/${total}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${completoHoje ? 'complete' : ''}" style="width: ${pct}%;"></div>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="section-title"><div class="line"></div><div class="text">CONCLUSÕES (${conclusoes.length})</div><div class="line right"></div></div>
+    ${conclusoes.length === 0
+      ? `<div class="card center"><p class="muted">Ainda não concluído pelo cliente</p></div>`
+      : conclusoes.slice(0, 5).map((c, i) => `<div class="historico-item" style="animation-delay: ${i * 40}ms;"><span class="date">✓ ${esc(c.data_texto)}</span></div>`).join('')}
+    ${conclusoes.length > 5 ? `<p class="muted center" style="margin-top:8px; font-size:12px;">+ ${conclusoes.length - 5} conclusões anteriores</p>` : ''}
+
+    <div class="section-title"><div class="line"></div><div class="text">EXERCÍCIOS (${total})</div><div class="line right"></div></div>
+    ${total === 0
+      ? `<div class="card center"><p class="muted">Nenhum exercício ainda.</p></div>`
+      : t.exercicios.map((ex, idx) => {
+        const feito = feitosMap[String(ex.id)];
+        const ordemNum = (ex.ordem !== '' && ex.ordem != null && !isNaN(Number(ex.ordem))) ? Number(ex.ordem) : (idx + 1);
+        return `
+        <div class="exercise-item ${feito ? 'checked' : ''}" style="animation-delay: ${idx * 35}ms;">
+          <div class="exercise-num">${String(ordemNum).padStart(2,'0')}</div>
+          <div class="exercise-info">
+            <div class="exercise-name">
+              <span>${esc(ex.nome)}</span>
+              <span class="ex-info-btn" data-info-ex="${esc(ex.nome)}" title="Ver como faz">?</span>
+            </div>
+            <div class="exercise-detail">
+              ${ex.series ? `${esc(ex.series)}x ` : ''}${esc(ex.repeticoes) || ''}
+              ${ex.descanso ? ` • pausa ${esc(ex.descanso)}s` : ''}
+            </div>
+            ${feito ? `<div class="exercise-detail" style="color:#4ade80; margin-top:4px; font-weight:600;">✓ Feito em ${esc(feito.data_texto)}</div>` : ''}
+          </div>
+          ${feito
+            ? `<div class="exercise-check-box">✓</div>`
+            : `<div class="exercise-check-box" style="opacity:.35;"></div>`}
+          <button class="btn btn-danger btn-small" data-del-ex="${esc(ex.id)}">🗑</button>
+        </div>`;
+      }).join('')}
+  `;
+
+  document.getElementById('btn-back').onclick = () => { state.screen = 'client-detail'; loadTreinosCliente(); };
+  document.getElementById('btn-logout').onclick = logout;
+  document.getElementById('btn-refresh').onclick = async (e) => {
+    e.currentTarget.textContent = '⏳';
+    await loadTreinosCliente();
+    showToast('Atualizado', 'info');
+  };
+  document.getElementById('btn-del-treino').onclick = async () => {
+    const ok = await showConfirm('Excluir treino', 'Excluir este treino e todos os exercícios?');
+    if (!ok) return;
+    const btn = document.getElementById('btn-del-treino');
+    setBtnLoading(btn, 'Excluindo...');
+    try {
+      const r = await api('deletarTreino', state.token, t.id);
+      if (!r || !r.success) { resetBtnLoading(btn); showToast((r && r.message) || 'Erro no servidor', 'error'); return; }
+      showToast('Treino excluído', 'success');
+      state.screen = 'client-detail';
+      loadTreinosCliente();
+    } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+  };
+  document.getElementById('btn-add-ex').onclick = () => {
+    state.creatingNewTreino = false;
+    state.selectedExercises = {};
+    state.libraryCategory = Object.keys(EXERCISE_LIBRARY)[0];
+    state.screen = 'library-select';
+    render();
+  };
+  app.querySelectorAll('[data-del-ex]').forEach(btn => {
+    btn.onclick = async () => {
+      const ok = await showConfirm('Excluir exercício', 'Remover este exercício do treino?');
+      if (!ok) return;
+      setBtnLoading(btn, '');
+      try {
+        const r = await api('deletarExercicio', state.token, btn.dataset.delEx);
+        if (!r || !r.success) { resetBtnLoading(btn); showToast((r && r.message) || 'Erro no servidor', 'error'); return; }
+        showToast('Exercício removido', 'success');
+        await reloadTreinoAtual();
+        render();
+      } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+    };
+  });
+  app.querySelectorAll('[data-info-ex]').forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      openExerciseModal(btn.dataset.infoEx);
+    };
+  });
+}
+
+async function reloadTreinoAtual() {
+  try {
+    const res = await api('listarTreinos', state.token, state.selectedCliente.id);
+    if (res && res.success) {
+      state.treinos = res.treinos;
+      const found = state.treinos.find(t => t.id === state.selectedTreino.id);
+      if (found) state.selectedTreino = found;
+    }
+  } catch (e) { console.error(e); }
+}
+
+/* ===== MODAL DE EXERCÍCIO ===== */
+async function openExerciseModal(nome) {
+  await ensureAuxData();
+  const key = normalizeName(nome);
+  const gifId = state.gifMap ? state.gifMap[key] : null;
+  const obs = findExerciseObs(nome);
+  const guide = (obs && obs.trim()) ? obs.trim() : (state.guideMap && state.guideMap[nome]) || '';
+
+  document.getElementById('ex-modal-title').textContent = nome;
+  const gifWrap = document.getElementById('ex-modal-gif-wrap');
+  if (gifId) {
+    const url = 'https://drive.google.com/thumbnail?id=' + gifId + '&sz=w1000';
+    gifWrap.innerHTML = `<img class="ex-modal-gif" src="${url}" alt="${esc(nome)}" onerror="this.parentNode.innerHTML='<div class=&quot;ex-modal-no-gif&quot;>Não foi possível carregar o GIF</div>'">`;
+  } else {
+    gifWrap.innerHTML = `<div class="ex-modal-no-gif">Sem demonstração em GIF para este exercício</div>`;
+  }
+  const guideEl = document.getElementById('ex-modal-guide');
+  guideEl.innerHTML = guide
+    ? `<strong>Como faz:</strong> ${esc(guide)}`
+    : `<span class="muted">Sem descrição cadastrada.</span>`;
+  document.getElementById('ex-modal').classList.add('show');
+}
+
+function findExerciseObs(nome) {
+  const t = state.selectedTreino;
+  if (!t || !t.exercicios) return '';
+  const ex = t.exercicios.find(e => String(e.nome) === String(nome));
+  return ex ? (ex.observacao || '') : '';
+}
+
+document.getElementById('ex-modal-close').onclick = () => {
+  document.getElementById('ex-modal').classList.remove('show');
+};
+document.getElementById('ex-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'ex-modal') document.getElementById('ex-modal').classList.remove('show');
+});
+
+/* ===== SELEÇÃO DE EXERCÍCIOS ===== */
+function renderLibrarySelect(app) {
+  const categories = Object.keys(EXERCISE_LIBRARY);
+  if (!state.libraryCategory) state.libraryCategory = categories[0];
+  const currentCat = state.libraryCategory;
+  const items = EXERCISE_LIBRARY[currentCat] || [];
+  const selCount = Object.keys(state.selectedExercises).length;
+
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Cancelar</button>
+      </div>
+      <span class="muted" id="sel-counter" style="font-size:12px; font-weight:700; color:#ff2d3f;">${selCount} marcado${selCount !== 1 ? 's' : ''}</span>
+    </div>
+    ${state.creatingNewTreino ? `
+      <div class="step-badge">NOVO TREINO</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px; margin-bottom:6px;">Marcar Exercícios</h2>
+      <p class="muted mb">Marque os exercícios que o cliente vai fazer. O nome do treino é automático.</p>
+      <label class="label">Data agendada</label>
+      <input class="input" type="date" id="treino-data-input" value="${esc(state.newTreinoData || todayISO())}">
+    ` : `
+      <div class="step-badge">ADICIONAR AO TREINO</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px; margin-bottom:6px;">Marcar Exercícios</h2>
+      <p class="muted mb">Treino: <strong style="color:#ff2d3f;">${esc(state.selectedTreino.nome)}</strong></p>
+    `}
+    <div class="cat-scroll">
+      ${categories.map(cat => `<button class="cat-chip ${cat === currentCat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('')}
+    </div>
+    <div id="ex-list">
+      ${items.map((name, i) => {
+        const checked = !!state.selectedExercises[name];
+        return `
+          <label class="exercise-check ${checked ? 'selected' : ''}" style="animation-delay: ${i * 25}ms;">
+            <input type="checkbox" data-ex="${esc(name)}" ${checked ? 'checked' : ''}>
+            <span>${esc(name)}</span>
+          </label>`;
+      }).join('')}
+    </div>
+    <div id="bottom-action" class="sticky-action" style="${selCount > 0 ? '' : 'display:none;'}">
+      <button class="btn" id="btn-config">Próximo: Configurar ${selCount} exercício${selCount !== 1 ? 's' : ''} →</button>
+    </div>
+  `;
+
+  if (state.creatingNewTreino) {
+    document.getElementById('treino-data-input').onchange = (e) => { state.newTreinoData = e.target.value; };
+  }
+  app.querySelectorAll('.cat-chip').forEach(chip => {
+    chip.onclick = () => { state.libraryCategory = chip.dataset.cat; renderLibrarySelect(app); };
+  });
+  app.querySelectorAll('input[data-ex]').forEach(cb => {
+    cb.onchange = () => {
+      const name = cb.dataset.ex;
+      if (cb.checked) {
+        const idx = Object.keys(state.selectedExercises).length + 1;
+        state.selectedExercises[name] = { series: '3', repeticoes: '12', descanso: '60', ordem: String(idx) };
+        cb.closest('.exercise-check').classList.add('selected');
+      } else {
+        delete state.selectedExercises[name];
+        cb.closest('.exercise-check').classList.remove('selected');
+      }
+      const count = Object.keys(state.selectedExercises).length;
+      document.getElementById('sel-counter').textContent = `${count} marcado${count !== 1 ? 's' : ''}`;
+      const bottom = document.getElementById('bottom-action');
+      if (count > 0) {
+        bottom.style.display = 'block';
+        document.getElementById('btn-config').textContent = `Próximo: Configurar ${count} exercício${count !== 1 ? 's' : ''} →`;
+      } else { bottom.style.display = 'none'; }
+    };
+  });
+  document.getElementById('btn-back').onclick = () => {
+    if (state.creatingNewTreino) {
+      state.selectedExercises = {}; state.creatingNewTreino = false; state.screen = 'client-detail';
+    } else {
+      state.selectedExercises = {}; state.screen = 'workout-detail';
+    }
+    render();
+  };
+  const cfgBtn = document.getElementById('btn-config');
+  if (cfgBtn) cfgBtn.onclick = () => { state.screen = 'library-config'; render(); };
+}
+
+/* ===== CONFIGURAR ===== */
+function renderLibraryConfig(app) {
+  const names = Object.keys(state.selectedExercises);
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Voltar</button>
+      </div>
+    </div>
+    <div class="step-badge">CONFIGURAR</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px; margin-bottom:6px;">Séries, Repetições, Pausa e Ordem</h2>
+    <p class="muted mb">Defina para cada exercício. A ordem define a sequência que o aluno fará.</p>
+    ${names.map((name, i) => {
+      const c = state.selectedExercises[name];
+      const ordemVal = (c.ordem !== '' && c.ordem != null) ? c.ordem : String(i + 1);
+      return `
+        <div class="config-card" style="animation-delay: ${i * 40}ms;">
+          <div class="config-card-title">${esc(name)}</div>
+          <div class="flex">
+            <div>
+              <label class="label">Séries</label>
+              <input class="input" type="number" inputmode="numeric" min="1" data-field="series" data-ex="${esc(name)}" value="${esc(c.series)}">
+            </div>
+            <div>
+              <label class="label">Repetições</label>
+              <input class="input" data-field="repeticoes" data-ex="${esc(name)}" value="${esc(c.repeticoes)}" placeholder="12 ou 8-12">
+            </div>
+          </div>
+          <div class="flex">
+            <div>
+              <label class="label">Pausa (s)</label>
+              <input class="input" type="number" inputmode="numeric" data-field="descanso" data-ex="${esc(name)}" value="${esc(c.descanso)}">
+            </div>
+            <div>
+              <label class="label">Ordem</label>
+              <input class="input" type="number" inputmode="numeric" min="1" data-field="ordem" data-ex="${esc(name)}" value="${esc(ordemVal)}">
+            </div>
+          </div>
+        </div>`;
+    }).join('')}
+    <button class="btn mt mb" id="btn-save">Salvar ${names.length} exercício${names.length !== 1 ? 's' : ''}</button>
+  `;
+
+  app.querySelectorAll('input[data-field]').forEach(inp => {
+    inp.oninput = () => { state.selectedExercises[inp.dataset.ex][inp.dataset.field] = inp.value; };
+  });
+  document.getElementById('btn-back').onclick = () => { state.screen = 'library-select'; render(); };
+  document.getElementById('btn-save').onclick = async () => {
+    const saveBtn = document.getElementById('btn-save');
+    setBtnLoading(saveBtn, 'Salvando...');
+    const namesNow = Object.keys(state.selectedExercises);
+    const list = namesNow.map(name => ({
+      nome: name,
+      series: state.selectedExercises[name].series,
+      repeticoes: state.selectedExercises[name].repeticoes,
+      descanso: state.selectedExercises[name].descanso,
+      ordem: state.selectedExercises[name].ordem,
+      observacao: ''
+    }));
+    try {
+      if (state.creatingNewTreino) {
+        const nomeAuto = `Treino ${state.treinos.length + 1}`;
+        const treinoRes = await api('criarTreino', state.token, {
+          cliente_id: state.selectedCliente.id, nome: nomeAuto,
+          dia_semana: '', descricao: '',
+          data_agendada: state.newTreinoData || todayISO()
+        });
+        if (!treinoRes || !treinoRes.success) {
+          resetBtnLoading(saveBtn);
+          showToast('Erro ao criar treino: ' + ((treinoRes && treinoRes.message) || 'Erro no servidor'), 'error');
+          return;
+        }
+        state.selectedTreino = { ...treinoRes.treino, exercicios: [], feitos_hoje: [], conclusoes: [], completo_hoje: false };
+      }
+      const exRes = await api('adicionarExercicios', state.token, state.selectedTreino.id, list);
+      if (!exRes || !exRes.success) {
+        resetBtnLoading(saveBtn);
+        showToast('Erro ao adicionar: ' + ((exRes && exRes.message) || 'Erro no servidor'), 'error');
+        return;
+      }
+      state.selectedExercises = {};
+      state.creatingNewTreino = false;
+      state.newTreinoDia = '';
+      state.newTreinoData = '';
+      showToast('Treino salvo com sucesso', 'success');
+      await loadTreinosCliente();
+    } catch (e) {
+      resetBtnLoading(saveBtn);
+      showToast('Erro: ' + e.message, 'error');
+    }
+  };
+}
+
+/* ===== CONFIGURAÇÕES ===== */
+async function openSettings() {
+  try {
+    const res = await api('getConfiguracao', state.token);
+    if (res && res.success && res.config) state.config = res.config;
+    else state.config = { dias: [], hora_inicio: '', hora_fim: '', obs: '' };
+  } catch (e) {
+    state.config = { dias: [], hora_inicio: '', hora_fim: '', obs: '' };
+  }
+  state.screen = 'settings';
+  render();
+}
+
+function renderSettings(app) {
+  const cfg = state.config || { dias: [], hora_inicio: '', hora_fim: '', obs: '' };
+  app.innerHTML = `
+    <div class="app-header">
+      <div class="app-header-left">
+        <button class="btn btn-secondary btn-small" id="btn-back">← Voltar</button>
+      </div>
+      <button class="btn btn-secondary btn-small" id="btn-logout">Sair</button>
+    </div>
+    <div class="step-badge">CONFIGURAÇÕES</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1.5px; margin-bottom:6px;">Meus Horários</h2>
+    <p class="muted mb">Dias e horários que você trabalha (opcional). Ficará salvo no seu perfil.</p>
+
+    <div class="card">
+      <label class="label">Dias de trabalho</label>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        ${DIAS_SEMANA.map(d => `
+          <label class="day-chip ${cfg.dias.includes(d) ? 'selected' : ''}" data-day-chip="${esc(d)}">
+            <input type="checkbox" data-dia="${esc(d)}" ${cfg.dias.includes(d) ? 'checked' : ''}>
+            <span>${esc(d)}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex">
+        <div>
+          <label class="label">Início</label>
+          <input class="input" type="time" id="hora-inicio" value="${esc(cfg.hora_inicio || '')}" style="margin-bottom:0;">
+        </div>
+        <div>
+          <label class="label">Fim</label>
+          <input class="input" type="time" id="hora-fim" value="${esc(cfg.hora_fim || '')}" style="margin-bottom:0;">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="label">Observação (opcional)</label>
+      <input class="input" id="obs" placeholder="ex: atendo só com agendamento" value="${esc(cfg.obs || '')}" style="margin-bottom:0;">
+    </div>
+
+    <button class="btn mt mb" id="btn-save-config">Salvar Configurações</button>
+  `;
+
+  document.getElementById('btn-back').onclick = () => { state.screen = 'clients'; render(); };
+  document.getElementById('btn-logout').onclick = logout;
+  app.querySelectorAll('input[data-dia]').forEach(cb => {
+    cb.onchange = () => {
+      const chip = cb.closest('.day-chip');
+      if (cb.checked) chip.classList.add('selected');
+      else chip.classList.remove('selected');
+    };
+  });
+  document.getElementById('btn-save-config').onclick = saveConfig;
+}
+
+async function saveConfig() {
+  const dias = [];
+  document.querySelectorAll('input[data-dia]:checked').forEach(cb => dias.push(cb.dataset.dia));
+  const hora_inicio = document.getElementById('hora-inicio').value;
+  const hora_fim = document.getElementById('hora-fim').value;
+  const obs = document.getElementById('obs').value.trim();
+
+  const btn = document.getElementById('btn-save-config');
+  setBtnLoading(btn, 'Salvando...');
+  try {
+    const res = await api('salvarConfiguracao', state.token, { dias, hora_inicio, hora_fim, obs });
+    if (!res || !res.success) { resetBtnLoading(btn); showToast((res && res.message) || 'Erro', 'error'); return; }
+    showToast('Configurações salvas', 'success');
+    state.screen = 'clients';
+    render();
+  } catch (e) { resetBtnLoading(btn); showToast('Erro: ' + e.message, 'error'); }
+}
+
+/* ===== LOGOUT / INIT ===== */
+function logout() {
+  state.token = null; state.user = null; state.clientes = [];
+  state.selectedCliente = null; state.treinos = []; state.selectedTreino = null;
+  state.screen = 'login'; state.showForm = false;
+  state.selectedExercises = {}; state.libraryCategory = null;
+  state.creatingNewTreino = false; state.newTreinoDia = ''; state.newTreinoData = '';
+  state.config = null; state.gifMap = null; state.guideMap = null; state.auxLoaded = false;
+  localStorage.removeItem('personal_token');
+  render();
+  showToast('Sessão encerrada', 'info');
+}
+
+(async function init() {
+  const saved = localStorage.getItem('personal_token');
+  if (saved) {
+    const app = document.getElementById('app');
+    app.innerHTML = `<div style="padding-top:40px;"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>`;
+    state.token = saved;
+    try {
+      const res = await api('getSession', saved);
+      if (res && res.success && res.user.tipo === 'personal') {
+        state.user = res.user;
+        await loadClientes();
+        return;
+      }
+    } catch (e) {}
+    localStorage.removeItem('personal_token');
+    state.token = null;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
